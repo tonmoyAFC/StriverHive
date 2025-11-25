@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<body>
+  <h2>Test Authentication</h2>
+
+  <h3>Register</h3>
+  <button onclick="registerUser()">Register User</button>
+
+  <h3>Login</h3>
+  <button onclick="loginUser()">Login User</button>
+
+  <h3>Get Tasks (requires token)</h3>
+  <button onclick="getTasks()">Get Tasks</button>
+
+  <pre id="output"></pre>
+
+<script>
+function show(data) {
+  document.getElementById("output").textContent = JSON.stringify(data, null, 2);
+}
+
+async function registerUser() {
+  const res = await fetch("http://localhost:5000/users/register", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      name: "Tonmoy",
+      email: "tonmoy@test.com",
+      password: "123456"
+    })
+  });
+  show(await res.json());
+}
+
+async function loginUser() {
+  const res = await fetch("http://localhost:5000/users/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      email: "tonmoy@test.com",
+      password: "123456"
+    })
+  });
+
+  const data = await res.json();
+  window.userToken = data.token; // save token for later
+  show(data);
+}
+
+async function getTasks() {
+  const res = await fetch("http://localhost:5000/tasks", {
+    headers: {
+      Authorization: "Bearer " + (window.userToken || "")
+    }
+  });
+  show(await res.json());
+}
+</script>
+
+</body>
+</html>
